@@ -1,0 +1,65 @@
+{% include 'header.html' %}
+{% from 'bootstrap5/form.html' import render_form %}
+<link rel="stylesheet" href="/static/css/sign.css">
+
+    <section class="contact-hero-section">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-8 h">
+                        <h1 class="hero-title">Contact Us</h1>
+                        <p class="hero-subtitle">
+                            For more enquires, you can contact us via the following ways below
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5 min-vh-100 d-flex align-items-center" style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-5 col-md-4">
+                    <div class="contact-img ">
+                        <h2 class="text-white fw-bold display-5 text-wrap">Your Health, Our concern</h2>
+                    </div>
+                </div>
+
+                <div class="col-lg-5 col-md-7">
+                    <div class="card border-0 shadow-lg">
+                        <div class="card-body p-5">
+                            <!-- Logo -->
+                            <div class="text-start mb-4">
+                                <h3 class="mt-3 mb-2 contact-text">Have any request with you. Share it down below </h3>
+                            </div>
+
+                            <!-- Login Form -->
+                                {{ ckeditor.load() }} {{ ckeditor.config(name='comment') }}
+                                {{ render_form(form) }}
+                                <!-- Divider -->
+                                <div class="divider my-4"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row justify-content-center mt-5">
+                <div class="col-lg-5 col-md-7 mb-4">
+                    <div class="card border-0 shadow-md">
+                        <div class="card-body">
+                            <h3  class="call-us-text fs-1 text-body-secondary ">Call us</h3>
+                            <p class="lead text-body-secondary">For more enquiries you can call.</p>
+                            <p class="fs-4 text-body-secondary">+234 9138283893</p>
+                            <button class="btn btn-lg btn-outline-secondary">Call Our Team <i class="fa-sharp-duotone fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 col-md-4 ">
+                    <img class="img-fluid rounded" src="https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% include 'footer.html' %}

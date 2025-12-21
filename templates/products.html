@@ -1,0 +1,417 @@
+{% include 'header.html' %}
+    <!-- Page Header -->
+    <section class="py-5 bg-gradient-to-br from-blue-50 to-teal-50" style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="display-4 mb-3">Our Products</h1>
+                    <p class="lead text-muted">
+                        Browse our extensive collection of quality pharmaceuticals, skincare, and supplements
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filters and Products -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <!-- Filters Sidebar -->
+                <div class="col-lg-3 mb-4">
+                <form action="{{url_for('products')}}" method="post">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="mb-4">Filter Products</h5>
+
+                            <!-- Category Filter -->
+                            <div class="mb-4">
+                                <h6 class="mb-3">Category</h6>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="cat1" checked>
+                                    <label class="form-check-label" for="cat1">
+                                        All Products
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="cat2">
+                                    <label class="form-check-label" for="cat2">
+                                        Pharmaceuticals
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="cat3">
+                                    <label class="form-check-label" for="cat3">
+                                        Skincare
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="cat4">
+                                    <label class="form-check-label" for="cat4">
+                                        Supplements
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Price Range -->
+                            <div class="mb-4">
+                                <h6 class="mb-3">Price Range</h6>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="price" id="price1" checked>
+                                    <label class="form-check-label" for="price1">
+                                        All Prices
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="price" id="price2">
+                                    <label class="form-check-label" for="price2">
+                                        Under $25
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="price" id="price3">
+                                    <label class="form-check-label" for="price3">
+                                        $25 - $50
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="price" id="price4">
+                                    <label class="form-check-label" for="price4">
+                                        Over $50
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Brand Filter -->
+                            <div class="mb-4">
+                                <h6 class="mb-3">Brand</h6>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="brand1">
+                                    <label class="form-check-label" for="brand1">
+                                        Anexify Essentials
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="brand2">
+                                    <label class="form-check-label" for="brand2">
+                                        Premium Care
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="brand3">
+                                    <label class="form-check-label" for="brand3">
+                                        Natural Health
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary w-100">Apply Filters</button>
+                        </div>
+                        </div>
+                </form>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="col-lg-9">
+                    <!-- Sort and View Options -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <p class="text-muted mb-0">Showing 1-12 of 120 products</p>
+                        <select class="form-select w-auto">
+                            <option>Sort by: Featured</option>
+                            <option>Price: Low to High</option>
+                            <option>Price: High to Low</option>
+                            <option>Newest</option>
+                            <option>Best Selling</option>
+                        </select>
+                    </div>
+
+                    <!-- Products -->
+                    <div class="row g-4">
+                        <!-- Product 1 -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="product-card card border-0 shadow-sm h-100 d-flex flex-column justify-content-between align-items-center gap-5">
+                                <div class="product-image-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1631669969504-f35518bf96ba?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtZWRpY2luZSUyMHBpbGxzJTIwYm90dGxlfGVufDF8fHx8MTc2NTYxMTU5NHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" 
+                                         class="card-img-top h-100"
+                                         alt="Pain Relief Medicine">
+                                    <span class="product-badge badge bg-success">In Stock</span>
+                                </div>
+                                <div class="card-body">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary mb-2">Pharmaceuticals</span>
+                                    <h5 class="card-title">Pain Relief Extra Strength</h5>
+                                    <p class="card-text text-muted small mb-3">
+                                        Fast-acting pain relief formula for headaches and body aches. 100 tablets.
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <span class="h5 mb-0 text-primary">$24.99</span>
+                                            <span class="text-muted text-decoration-line-through small ms-2">$29.99</span>
+                                        </div>
+                                        <div class="text-warning">
+                                            ★★★★★
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary w-100">Add to Cart</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product 2 -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="product-card card border-0 shadow-sm h-100 d-flex flex-column justify-content-between align-items-center gap-5">
+                                <div class="product-image-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1629380108660-bd39c778a721?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmYWNlJTIwY3JlYW0lMjBza2luY2FyZXxlbnwxfHx8fDE3NjU3MTQ2ODJ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" 
+                                         class="card-img-top h-100"
+                                         alt="Anti-Aging Face Cream">
+                                    <span class="product-badge badge bg-success">In Stock</span>
+                                </div>
+                                <div class="card-body">
+                                    <span class="badge bg-info bg-opacity-10 text-info mb-2">Skincare</span>
+                                    <h5 class="card-title">Anti-Aging Face Cream</h5>
+                                    <p class="card-text text-muted small mb-3">
+                                        Intensive moisturizing cream with retinol and hyaluronic acid. 50ml.
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <span class="h5 mb-0 text-primary">$45.99</span>
+                                        </div>
+                                        <div class="text-warning">
+                                            ★★★★☆
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary w-100">Add to Cart</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product 3 -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="product-card card border-0 shadow-sm h-100 d-flex flex-column justify-content-between align-items-center gap-5">
+                                <div class="product-image-wrapper ">
+                                    <img src="https://images.unsplash.com/photo-1763668331599-487470fb85b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx2aXRhbWluJTIwYm90dGxlJTIwc3VwcGxlbWVudHN8ZW58MXx8fHwxNzY1NzE0Njg0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" 
+                                         class="card-img-top h-100"
+                                         alt="Multivitamin Complex">
+                                    <span class="product-badge badge bg-danger">Best Seller</span>
+                                </div>
+                                <div class="card-body">
+                                    <span class="badge bg-success bg-opacity-10 text-success mb-2">Supplements</span>
+                                    <h5 class="card-title">Daily Multivitamin Complex</h5>
+                                    <p class="card-text text-muted small mb-3">
+                                        Complete daily nutrition with 25 essential vitamins and minerals. 90 capsules.
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <span class="h5 mb-0 text-primary">$32.99</span>
+                                        </div>
+                                        <div class="text-warning">
+                                            ★★★★★
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary w-100">Add to Cart</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product 4 -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="product-card card border-0 shadow-sm h-100 d-flex flex-column justify-content-between align-items-center gap-5">
+                                <div class="product-image-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1575508945826-d2412b1b1747?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxvcmdhbmljJTIwc2tpbmNhcmUlMjBzZXJ1bXxlbnwxfHx8fDE3NjU3MTQ2ODN8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" 
+                                         class="card-img-top h-100"
+                                         alt="Vitamin C Serum">
+                                    <span class="product-badge badge bg-success">In Stock</span>
+                                </div>
+                                <div class="card-body">
+                                    <span class="badge bg-info bg-opacity-10 text-info mb-2">Skincare</span>
+                                    <h5 class="card-title">Vitamin C Brightening Serum</h5>
+                                    <p class="card-text text-muted small mb-3">
+                                        Organic serum for radiant skin. Reduces dark spots and evens tone. 30ml.
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <span class="h5 mb-0 text-primary">$38.99</span>
+                                        </div>
+                                        <div class="text-warning">
+                                            ★★★★★
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary w-100">Add to Cart</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product 5 -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="product-card card border-0 shadow-sm h-100 d-flex flex-column justify-content-between align-items-center gap-5">
+                                <div class="product-image-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1734607404662-cd5e59e22e87?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoZWFsdGglMjBzdXBwbGVtZW50cyUyMGNhcHN1bGVzfGVufDF8fHx8MTc2NTcxNDY4M3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" 
+                                         class="card-img-top h-100"
+                                         alt="Omega-3 Fish Oil">
+                                    <span class="product-badge badge bg-success">In Stock</span>
+                                </div>
+                                <div class="card-body">
+                                    <span class="badge bg-success bg-opacity-10 text-success mb-2">Supplements</span>
+                                    <h5 class="card-title">Omega-3 Fish Oil Premium</h5>
+                                    <p class="card-text text-muted small mb-3">
+                                        High-potency fish oil for heart and brain health. 120 softgels.
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <span class="h5 mb-0 text-primary">$29.99</span>
+                                        </div>
+                                        <div class="text-warning">
+                                            ★★★★☆
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary w-100">Add to Cart</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product 6 -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="product-card card border-0 shadow-sm h-100 d-flex flex-column justify-content-between align-items-center gap-5">
+                                <div class="product-image-wrapper">
+                                    <img src="https://images.unsplash.com/photo-1646392206581-2527b1cae5cb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwaGFybWFjeSUyMHByZXNjcmlwdGlvbiUyMG1lZGljaW5lfGVufDF8fHx8MTc2NTcxNDY4M3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" 
+                                         class="card-img-top h-100"
+                                         alt="Allergy Relief">
+                                    <span class="product-badge badge bg-warning">Limited Stock</span>
+                                </div>
+                                <div class="card-body">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary mb-2">Pharmaceuticals</span>
+                                    <h5 class="card-title">24-Hour Allergy Relief</h5>
+                                    <p class="card-text text-muted small mb-3">
+                                        Non-drowsy formula for seasonal allergies. Fast relief. 60 tablets.
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <span class="h5 mb-0 text-primary">$19.99</span>
+                                            <span class="text-muted text-decoration-line-through small ms-2">$24.99</span>
+                                        </div>
+                                        <div class="text-warning">
+                                            ★★★★★
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary w-100">Add to Cart</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <nav class="mt-5">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1">Previous</a>
+                            </li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            <li class="page-item"><a class="page-link" href="#">4</a></li>
+                            <li class="page-item"><a class="page-link" href="#">5</a></li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 100 100">
+                            <defs>
+                                <linearGradient id="footerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#14b8a6;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <circle cx="50" cy="50" r="45" fill="url(#footerGrad)"/>
+                            <path d="M 30 70 L 40 40 L 50 20 L 60 40 L 70 70" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                            <line x1="38" y1="55" x2="62" y2="55" stroke="white" stroke-width="6" stroke-linecap="round"/>
+                            <circle cx="75" cy="25" r="12" fill="white"/>
+                            <line x1="75" y1="19" x2="75" y2="31" stroke="url(#footerGrad)" stroke-width="3" stroke-linecap="round"/>
+                            <line x1="69" y1="25" x2="81" y2="25" stroke="url(#footerGrad)" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                        <span class="ms-2">Anexify</span>
+                    </h5>
+                    <p class="text-white-50 mb-3">
+                        Your trusted partner in health and wellness since 2010. 
+                        Quality products, expert care, guaranteed satisfaction.
+                    </p>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 col-sm-6">
+                    <h5 class="mb-3">Quick Links</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="home.html">Home</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="index.html">About Us</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <h5 class="mb-3">Categories</h5>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="#">Pharmaceuticals</a></li>
+                        <li><a href="#">Skincare</a></li>
+                        <li><a href="#">Supplements</a></li>
+                        <li><a href="#">Vitamins</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="mb-3">Contact Info</h5>
+                    <ul class="list-unstyled footer-contact">
+                        <li class="mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                            </svg>
+                            1-800-ANEXIFY
+                        </li>
+                        <li class="mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2">
+                                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                            info@anexify.com
+                        </li>
+                        <li>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2">
+                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            123 Health Street, Medical District
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <hr class="my-4 border-secondary">
+            
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 text-white-50">
+                        &copy; 2024 Anexify. All rights reserved.
+                    </p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <a href="#" class="text-white-50 me-3">Privacy Policy</a>
+                    <a href="#" class="text-white-50 me-3">Terms of Service</a>
+                    <a href="#" class="text-white-50">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

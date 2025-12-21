@@ -1,0 +1,207 @@
+from flask import Flask, render_template, redirect, flash, url_for, abort
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.orm import DeclarativeBase, Mapped,mapped_column
+from sqlalchemy import Integer,Float,String,BOOLEAN
+from flask_ckeditor import CKEditor
+from flask_bootstrap import Bootstrap5
+from flask_gravatar import Gravatar
+from form import *
+from flask_login import UserMixin,LoginManager,current_user,login_required,login_user,logout_user
+from werkzeug.security import generate_password_hash,check_password_hash
+from functools import wraps
+login_manager = LoginManager()
+
+app = Flask(__name__)
+bootstrap = Bootstrap5(app)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///users.db"
+app.config['SECRET_KEY'] = '8BYkEfBA6O6donzWlSihBXox7C0sKR6b'
+login_manager.init_app(app)
+ckeditor = CKEditor(app)
+gravatar = Gravatar(app,
+                    size=100,
+                    rating='g',
+                    default='retro',
+                    force_default=False,
+                    force_lower=False,
+                    use_ssl=False,
+                    base_url=None)
+class Base(DeclarativeBase):
+    pass
+db = SQLAlchemy(model_class=Base)
+db.init_app(app)
+
+class Users(UserMixin,db.Model):
+    id: Mapped[int] = mapped_column(Integer,primary_key=True)
+    name:Mapped[str] = mapped_column(String,nullable=False)
+    password:Mapped[str] = mapped_column(String,nullable=False)
+    email:Mapped[str] = mapped_column(String,nullable=False)
+    tel_no:Mapped[str] = mapped_column(String,nullable=False)
+    role:Mapped[str] = mapped_column(String,default='user')
+
+class Merchants(UserMixin,db.Model):
+    id: Mapped[int] = mapped_column(Integer,primary_key=True)
+    name:Mapped[str] = mapped_column(String,nullable=False)
+    email:Mapped[str] = mapped_column(String,nullable=False)
+    password:Mapped[str] = mapped_column(String,nullable=False)
+    tel_no:Mapped[int] = mapped_column(Integer,nullable=False)
+    role:Mapped[str] = mapped_column(String,default='merchant')
+
+
+class Product(UserMixin,db.Model):
+    id: Mapped[int] = mapped_column(Integer,primary_key=True)
+    product_name: Mapped[str] = mapped_column(String,nullable=False)
+    product_img: Mapped[str] = mapped_column(String,nullable=False)
+    description: Mapped[str] = mapped_column(String)
+    price: Mapped[str] = mapped_column(String,nullable=False)
+    category: Mapped[str] = mapped_column(String,nullable=False)
+    instock: Mapped[int] = mapped_column(Integer, nullable=False)
+    rating: Mapped[float] = mapped_column(Float, nullable=False)
+
+
+with app.app_context():
+    db.create_all()
+def admin_only(f):
+    @wraps(f)
+    @login_required
+    def wrapper(*args,**kwargs):
+        if current_user.id == 1:
+            return f(*args,**kwargs)
+        return abort(403)
+    return wrapper
+
+def merchant_only(f):
+    @wraps(f)
+    @login_required
+    def wrapper(*args,**kwargs):
+        if current_user.role == 'merchant':
+            return f(*args,**kwargs)
+        else:
+            return abort(403)
+    return wrapper
+
+@login_manager.user_loader
+def load_user(user_id):
+    if db.session.execute(db.select(Users).where(Users.id == user_id)).scalar():
+        return db.get_or_404(Users,user_id)
+    return redirect(url_for('home'))
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+@app.route('/contact', methods=['GET','POST'])
+def contact():
+    form = ContactForm()
+    if form.validate_on_submit():
+        if current_user.is_authenticated:
+            return redirect(url_for('user_home'))
+        return redirect(url_for('home'))
+    return render_template('contact.html',form=form)
+
+@app.route('/login', methods=['GET','POST'])
+def login():
+    form = LoginForm()
+    if form.validate_on_submit():
+        user_email = form.email.data
+        password = form.password.data
+        user = db.session.execute(db.select(Users).where(Users.email == user_email)).scalar()
+        if user:
+            print(user.password)
+            if check_password_hash(user.password,password):
+                login_user(user)
+                return redirect(url_for('user_home'))
+            else:
+                flash('Invalid Password')
+                return redirect(url_for('login'))
+        else:
+            flash('Invalid Email. Please try again.')
+            return redirect(url_for('login'))
+    return render_template('login.html',form=form)
+
+@app.route('/sign-up.html',methods=['GET','POST'])
+def sign_up():
+    form = SignUpForm()
+    if form.validate_on_submit():
+        email = form.email.data
+        already_a_user = db.session.execute(db.select(Users).where(Users.email == email)).scalar()
+        if not already_a_user:
+            password = generate_password_hash(form.password.data)
+            with app.app_context():
+                new_user = Users(name=form.name.data,
+                             email=form.email.data,
+                             password=password,
+                             tel_no=form.tel_no.data
+                             )
+                db.session.add(new_user)
+                db.session.commit()
+                login_user(new_user)
+                return redirect(url_for('user_home'))
+        flash('This user already exists. Try logining in.')
+        return redirect(url_for('login'))
+    return render_template('sign-up.html',form=form)
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('home'))
+
+@app.route('/about')
+def about():
+    return render_template('about.html')
+
+@app.route('/products')
+def products():
+    product = db.session.execute(db.select(Product).order_by(Product.id)).scalars().all()
+    return render_template('products.html',products=product)
+
+@app.route('/create-merchant-account', methods=['GET','POST'])
+@login_required
+def create_merchant_account():
+    form = MerchantForm()
+    if form.validate_on_submit():
+        with app.app_context():
+            new_merchant = Merchants(
+            name=form.name.data,
+            email=form.email.data,
+            password=generate_password_hash(form.password.data),
+            tel_no=form.tel_no.data,
+            role='merchant'
+            )
+            db.session.add(new_merchant)
+            db.session.commit()
+        return redirect(url_for('merchant_home'))
+
+    return render_template('merchant-sign-up.html',form=form)
+
+@app.route('/add-product', methods=['GET','POST'])
+@login_required
+def add_product():
+    form = AddProductForm()
+    already_a_merchant = db.session.execute(db.select(Merchants).where(Merchants.email == current_user.email)).scalar()
+    if not already_a_merchant:
+        return redirect(url_for('create_merchant_account'))
+    if form.validate_on_submit():
+        with app.app_context():
+            new_product = Product(product_name=form.product_name.data,
+                                  price=form.price.data,
+                                  product_img=form.img_url.data,
+                                  description=form.description.data)
+            db.session.add(new_product)
+            db.session.commit()
+            return redirect(url_for('merchant_home'))
+    return render_template('add-products.html', form=form)
+
+@app.route('/merchant-page')
+@merchant_only
+def merchant_home():
+    merchant = db.session.execute(db.select(Merchants).where(Merchants.email == current_user.email)).scalar()
+    return render_template('merchant.html',merchant=merchant)
+
+@app.route('/user-page', methods=['GET','POST'])
+@login_required
+def user_home():
+    product = db.session.execute(db.select(Product).order_by(Product.id)).scalars().all()
+    return render_template('user.html',products=product)
+if __name__ == "__main__":
+    app.run(debug=True)
