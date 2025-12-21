@@ -50,9 +50,16 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto d-flex align-items-center justify-content-center">
                     {% if current_user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link active" href="{{ url_for('user_home')}}">Home</a>
-                    </li>
+                        {% if current_user.role == 'merchant'%}
+                            <li class="nav-item">
+                                <a class="nav-link active" href="{{ url_for('merchant_home')}}">Home</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link active" href="{{ url_for('user_home')}}">Home</a>
+                            </li>
+                        {% endif %}
+
                     {% else %}
                     <li class="nav-item">
                         <a class="nav-link active" href="{{ url_for('home')}}">Home</a>

@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import SubmitField,StringField,EmailField,PasswordField
+from wtforms import SubmitField,StringField,EmailField,PasswordField, SelectField
 from wtforms import validators
 from wtforms.fields.simple import URLField
 from wtforms.validators import Email,Length,InputRequired,URL
@@ -38,4 +38,6 @@ class AddProductForm(FlaskForm):
     product_name = StringField('Product Name:',[DataRequired()])
     description = StringField('Product Description:',[DataRequired()])
     price = StringField('Price:',[DataRequired()])
+    instock = StringField('Volume in Stock:',[DataRequired()])
+    rating = SelectField('Rating',choices=[])
     submit = SubmitField('Add Product !')

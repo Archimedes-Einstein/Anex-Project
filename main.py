@@ -1,10 +1,12 @@
-from flask import Flask, render_template, redirect, flash, url_for, abort
+from flask import Flask, render_template, redirect, flash, url_for, abort, request
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy.orm import DeclarativeBase, Mapped,mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy import Integer,Float,String,BOOLEAN
 from flask_ckeditor import CKEditor
 from flask_bootstrap import Bootstrap5
 from flask_gravatar import Gravatar
+from unicodedata import category
+
 from form import *
 from flask_login import UserMixin,LoginManager,current_user,login_required,login_user,logout_user
 from werkzeug.security import generate_password_hash,check_password_hash
@@ -47,9 +49,10 @@ class Merchants(UserMixin,db.Model):
     password:Mapped[str] = mapped_column(String,nullable=False)
     tel_no:Mapped[int] = mapped_column(Integer,nullable=False)
     role:Mapped[str] = mapped_column(String,default='merchant')
+    products = relationship('Products', back_populates='merchant')
 
 
-class Product(UserMixin,db.Model):
+class Products(UserMixin,db.Model):
     id: Mapped[int] = mapped_column(Integer,primary_key=True)
     product_name: Mapped[str] = mapped_column(String,nullable=False)
     product_img: Mapped[str] = mapped_column(String,nullable=False)
@@ -57,8 +60,9 @@ class Product(UserMixin,db.Model):
     price: Mapped[str] = mapped_column(String,nullable=False)
     category: Mapped[str] = mapped_column(String,nullable=False)
     instock: Mapped[int] = mapped_column(Integer, nullable=False)
-    rating: Mapped[float] = mapped_column(Float, nullable=False)
-
+    rating: Mapped[float] = mapped_column(Float)
+    merchant_id : Mapped[int] = mapped_column(Integer, db.ForeignKey('merchants.id'))
+    merchant = relationship('Merchants',back_populates='products')
 
 with app.app_context():
     db.create_all()
@@ -152,9 +156,14 @@ def logout():
 def about():
     return render_template('about.html')
 
-@app.route('/products')
+@app.route('/products', methods=["POST","GET"])
 def products():
-    product = db.session.execute(db.select(Product).order_by(Product.id)).scalars().all()
+    pharmaceuticals = request.form.get('pharmaceuticals')
+
+    if request.method == 'post':
+        print(pharmaceuticals)
+
+    product = db.session.execute(db.select(Products).order_by(Products.id)).scalars().all()
     return render_template('products.html',products=product)
 
 @app.route('/create-merchant-account', methods=['GET','POST'])
@@ -162,13 +171,17 @@ def products():
 def create_merchant_account():
     form = MerchantForm()
     if form.validate_on_submit():
+        email = form.email.data
+        already_exits = db.session.execute(db.select(Merchants).where(Merchants.email == email)).scalar()
+        if already_exits:
+            return redirect(url_for("merchant_home"))
         with app.app_context():
             new_merchant = Merchants(
             name=form.name.data,
             email=form.email.data,
             password=generate_password_hash(form.password.data),
             tel_no=form.tel_no.data,
-            role='merchant'
+            role='merchant',
             )
             db.session.add(new_merchant)
             db.session.commit()
@@ -176,19 +189,22 @@ def create_merchant_account():
 
     return render_template('merchant-sign-up.html',form=form)
 
-@app.route('/add-product', methods=['GET','POST'])
+@app.route('/add-product/<category>', methods=['GET','POST'])
 @login_required
-def add_product():
+def add_product(category):
     form = AddProductForm()
     already_a_merchant = db.session.execute(db.select(Merchants).where(Merchants.email == current_user.email)).scalar()
     if not already_a_merchant:
         return redirect(url_for('create_merchant_account'))
     if form.validate_on_submit():
         with app.app_context():
-            new_product = Product(product_name=form.product_name.data,
+            new_product = Products(product_name=form.product_name.data,
                                   price=form.price.data,
                                   product_img=form.img_url.data,
-                                  description=form.description.data)
+                                  description=form.description.data,
+                                  category=category,
+                                  instock=form.instock.data,
+                                  )
             db.session.add(new_product)
             db.session.commit()
             return redirect(url_for('merchant_home'))
@@ -203,7 +219,7 @@ def merchant_home():
 @app.route('/user-page', methods=['GET','POST'])
 @login_required
 def user_home():
-    product = db.session.execute(db.select(Product).order_by(Product.id)).scalars().all()
+    product = db.session.execute(db.select(Products).order_by(Products.id)).scalars().all()
     return render_template('user.html',products=product)
 if __name__ == "__main__":
     app.run(debug=True)

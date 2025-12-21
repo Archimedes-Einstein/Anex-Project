@@ -101,7 +101,7 @@
                             <p class="text-muted mb-3">
                                 Prescription and over-the-counter medications from trusted brands
                             </p>
-                            <a href="#" class="btn btn-outline-primary">
+                            <a href="{{url_for('products', category='pharmaceuticals')}}" class="btn btn-outline-primary">
                                 Browse Products
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ms-1" style="vertical-align: middle;">
                                     <path d="M5 12h14"/>
@@ -124,7 +124,7 @@
                             <p class="text-muted mb-3">
                                 Premium skincare solutions for all skin types and concerns
                             </p>
-                            <a href="#" class="btn btn-outline-primary">
+                            <a href="{{url_for('products',category='skincare')}}" class="btn btn-outline-primary">
                                 Browse Products
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ms-1" style="vertical-align: middle;">
                                     <path d="M5 12h14"/>
@@ -147,7 +147,7 @@
                             <p class="text-muted mb-3">
                                 Vitamins, minerals, and nutritional supplements for optimal health
                             </p>
-                            <a href="#" class="btn btn-outline-primary">
+                            <a href="{{ url_for('products', category='supplements')}}" class="btn btn-outline-primary">
                                 Browse Products
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ms-1" style="vertical-align: middle;">
                                     <path d="M5 12h14"/>
@@ -173,7 +173,7 @@
                         </div>
                         <div class="category-content">
                             <h3 class="h4 mb-2">Pharmaceuticals</h3>
-                            <a href="{{url_for('add_product', role='pharmaceuticals')}}" class="btn btn-outline-primary">
+                            <a href="{{url_for('add_product', category='pharmaceuticals')}}" class="btn btn-outline-primary">
                                 Add Products
                                 <i class="fa-solid fa-plus"></i>
                             </a>
@@ -189,7 +189,7 @@
                         </div>
                         <div class="category-content">
                             <h3 class="h4 mb-2">Skin Care</h3>
-                            <a href="{{url_for('add_product', role='skin care')}}" class="btn btn-outline-primary">
+                            <a href="{{url_for('add_product', category='skin care')}}" class="btn btn-outline-primary">
                                 Add Products
                                 <i class="fa-solid fa-plus"></i>
                             </a>
@@ -206,7 +206,7 @@
                         <div class="category-content">
                             <h3 class="h4 mb-2">Supplements</h3>
 
-                            <a href="{{url_for('add_product', role='supplements')}}" class="btn btn-outline-primary">
+                            <a href="{{url_for('add_product', category='supplements')}}" class="btn btn-outline-primary">
                                 Add Products
                                 <i class="fa-solid fa-plus"></i>
                             </a>
