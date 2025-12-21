@@ -10,11 +10,13 @@ from flask_login import UserMixin,LoginManager,current_user,login_required,login
 from werkzeug.security import generate_password_hash,check_password_hash
 from functools import wraps
 login_manager = LoginManager()
-
+import os
+from dotenv import load_dotenv
+load_dotenv()
 app = Flask(__name__)
 bootstrap = Bootstrap5(app)
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///users.db"
-app.config['SECRET_KEY'] = '8BYkEfBA6O6donzWlSihBXox7C0sKR6b'
+app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv('SQLALCHEMY_DATABASE_URI')
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 login_manager.init_app(app)
 ckeditor = CKEditor(app)
 gravatar = Gravatar(app,
