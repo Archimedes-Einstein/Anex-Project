@@ -7,8 +7,9 @@ from flask_bootstrap import Bootstrap5
 from flask_gravatar import Gravatar
 from form import *
 from flask_login import UserMixin,LoginManager,current_user,login_required,login_user,logout_user
-from werkzeug.security import generate_password_hash,check_password_hash
 from functools import wraps
+from flask_bcrypt import Bcrypt
+from flask_migrate import Migrate
 login_manager = LoginManager()
 import os
 from dotenv import load_dotenv
@@ -27,11 +28,14 @@ gravatar = Gravatar(app,
                     force_lower=False,
                     use_ssl=False,
                     base_url=None)
+
 class Base(DeclarativeBase):
     pass
 
 db = SQLAlchemy(model_class=Base)
 db.init_app(app)
+migrate = Migrate(app,db)
+bcrypt = Bcrypt(app)
 
 class Users(UserMixin,db.Model):
     id: Mapped[int] = mapped_column(Integer,primary_key=True)
@@ -116,7 +120,7 @@ def login():
         password = form.password.data
         user = db.session.execute(db.select(Users).where(Users.email == user_email)).scalar()
         if user:
-            if check_password_hash(user.password,password):
+            if bcrypt.check_password_hash(user.password,password):
                 login_user(user)
                 return redirect(url_for('user_home'))
             else:
@@ -134,7 +138,7 @@ def sign_up():
         email = form.email.data
         already_a_user = db.session.execute(db.select(Users).where(Users.email == email)).scalar()
         if not already_a_user:
-            password = generate_password_hash(form.password.data)
+            password = bcrypt.generate_password_hash(form.password.data)
             with app.app_context():
                 new_user = Users(name=form.name.data,
                              email=form.email.data,
