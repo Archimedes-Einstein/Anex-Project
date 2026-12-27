@@ -1,12 +1,10 @@
-from flask import Flask, render_template, redirect, flash, url_for, abort, request
+from flask import Flask, render_template, redirect, flash, url_for, abort, request, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy import Integer,Float,String,BOOLEAN
 from flask_ckeditor import CKEditor
 from flask_bootstrap import Bootstrap5
 from flask_gravatar import Gravatar
-from unicodedata import category
-
 from form import *
 from flask_login import UserMixin,LoginManager,current_user,login_required,login_user,logout_user
 from werkzeug.security import generate_password_hash,check_password_hash
@@ -31,6 +29,7 @@ gravatar = Gravatar(app,
                     base_url=None)
 class Base(DeclarativeBase):
     pass
+
 db = SQLAlchemy(model_class=Base)
 db.init_app(app)
 
@@ -75,15 +74,6 @@ def admin_only(f):
         return abort(403)
     return wrapper
 
-def merchant_only(f):
-    @wraps(f)
-    @login_required
-    def wrapper(*args,**kwargs):
-        if current_user.role == 'merchant':
-            return f(*args,**kwargs)
-        else:
-            return abort(403)
-    return wrapper
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -91,9 +81,23 @@ def load_user(user_id):
         return db.get_or_404(Users,user_id)
     return redirect(url_for('home'))
 
+def merchant_only(f):
+    @wraps(f)
+    @login_required
+    def wrapper(*args,**kwargs):
+        print(current_user.role)
+        if current_user.role == 'merchant':
+            return f(*args,**kwargs)
+        else:
+            return abort(403)
+    return wrapper
+
+
+
 @app.route('/')
 def home():
-    return render_template('index.html')
+    products = db.session.execute(db.select(Products).order_by(Products.id.desc()).limit(4)).scalars().all()
+    return render_template('index.html', products=products)
 
 @app.route('/contact', methods=['GET','POST'])
 def contact():
@@ -112,7 +116,6 @@ def login():
         password = form.password.data
         user = db.session.execute(db.select(Users).where(Users.email == user_email)).scalar()
         if user:
-            print(user.password)
             if check_password_hash(user.password,password):
                 login_user(user)
                 return redirect(url_for('user_home'))
@@ -152,19 +155,108 @@ def logout():
     logout_user()
     return redirect(url_for('home'))
 
+@app.route('/merchant-login', methods=["POST",'GET'])
+def merchant_login():
+    print(current_user.name)
+    form = MerchantLoginForm()
+    if form.validate_on_submit():
+        merchant_email = form.email.data
+        merchant_password = form.password.data
+        merchant = db.session.execute(db.select(Merchants).where(Merchants.email == merchant_email)).scalar()
+        hashed_passwd = merchant.password
+        if merchant:
+            if check_password_hash(hashed_passwd,merchant_password):
+                return redirect(url_for('merchant_home'))
+
+            flash('Invalid password. Please key in the correct password.')
+            return redirect(url_for('merchant_login'))
+
+        flash('Invalid email. Please input the correct email.')
+        return redirect(url_for('merchant_login'))
+
+    return render_template('merchant-login.html',form=form)
+@app.route('/change-user/<int:user_id>')
+@login_required
+def switch_user(user_id):
+    logout_user()
+    new_user = db.session.execute(db.select(Merchants).where(Merchants.id == user_id)).scalar()
+    login_user(new_user)
+    print(current_user.name,current_user.id,current_user.role)
+    return redirect(url_for('merchant_login'))
 @app.route('/about')
 def about():
     return render_template('about.html')
 
 @app.route('/products', methods=["POST","GET"])
 def products():
-    pharmaceuticals = request.form.get('pharmaceuticals')
-
-    if request.method == 'post':
-        print(pharmaceuticals)
-
-    product = db.session.execute(db.select(Products).order_by(Products.id)).scalars().all()
+    term = request.args.get('q', '').strip()
+    query = db.select(Products).order_by(Products.id.desc())
+    if term:
+        query = query.where(Products.product_name.ilike(f'%{term}%') | Products.category.ilike(f'%{term}%'))
+    product = db.session.execute(query).scalars().all()
     return render_template('products.html',products=product)
+
+@app.route('/product/<int:product_id>')
+def product_detail(product_id):
+    product = db.get_or_404(Products, product_id)
+    return render_template('product-detail.html', product=product)
+
+@app.route('/cart')
+def cart():
+    cart_data = session.get('cart', {})
+    items = []
+    total = 0.0
+    for product_id, quantity in cart_data.items():
+        product = db.session.get(Products, int(product_id))
+        if product:
+            try:
+                price = float(str(product.price).replace(',', '').replace('₦', '').strip())
+            except (TypeError, ValueError):
+                price = 0.0
+            qty = max(1, int(quantity))
+            subtotal = price * qty
+            total += subtotal
+            items.append({'product': product, 'quantity': qty, 'subtotal': subtotal})
+    return render_template('cart.html', items=items, total=total)
+
+@app.route('/cart/add/<int:product_id>', methods=['POST'])
+def add_to_cart(product_id):
+    product = db.get_or_404(Products, product_id)
+    cart_data = session.get('cart', {})
+    key = str(product.id)
+    cart_data[key] = int(cart_data.get(key, 0)) + 1
+    session['cart'] = cart_data
+    flash(f'{product.product_name} added to your cart.')
+    return redirect(request.referrer or url_for('cart'))
+
+@app.route('/cart/update/<int:product_id>', methods=['POST'])
+def update_cart(product_id):
+    cart_data = session.get('cart', {})
+    key = str(product_id)
+    quantity = request.form.get('quantity', type=int)
+    if quantity is None or quantity < 1:
+        cart_data.pop(key, None)
+    else:
+        cart_data[key] = min(quantity, 99)
+    session['cart'] = cart_data
+    return redirect(url_for('cart'))
+
+@app.route('/checkout')
+def checkout():
+    items = []
+    total = 0.0
+    for product_id, quantity in session.get('cart', {}).items():
+        product = db.session.get(Products, int(product_id))
+        if product:
+            try:
+                price = float(str(product.price).replace(',', '').replace('₦', '').strip())
+            except (TypeError, ValueError):
+                price = 0.0
+            qty = max(1, int(quantity))
+            subtotal = price * qty
+            total += subtotal
+            items.append({'product': product, 'quantity': qty, 'subtotal': subtotal})
+    return render_template('checkout.html', items=items, total=total)
 
 @app.route('/create-merchant-account', methods=['GET','POST'])
 @login_required
@@ -174,7 +266,7 @@ def create_merchant_account():
         email = form.email.data
         already_exits = db.session.execute(db.select(Merchants).where(Merchants.email == email)).scalar()
         if already_exits:
-            return redirect(url_for("merchant_home"))
+            return redirect(url_for('switch_user', user_id=already_exits.id))
         with app.app_context():
             new_merchant = Merchants(
             name=form.name.data,
@@ -184,6 +276,8 @@ def create_merchant_account():
             role='merchant',
             )
             db.session.add(new_merchant)
+            logout_user()
+            login_user(new_merchant)
             db.session.commit()
         return redirect(url_for('merchant_home'))
 

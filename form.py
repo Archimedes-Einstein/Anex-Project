@@ -41,3 +41,8 @@ class AddProductForm(FlaskForm):
     instock = StringField('Volume in Stock:',[DataRequired()])
     rating = SelectField('Rating',choices=[])
     submit = SubmitField('Add Product !')
+
+class MerchantLoginForm(FlaskForm):
+    email = EmailField('Email',[DataRequired(),Email('Invalid Email')],render_kw={'placeholder':'You@gmail.com','class':'form-control form-control-lg'})
+    password = PasswordField('Password',[InputRequired(),Length(min=8, message='Password must be at least 8 characters long.')],render_kw={'class':'form-control form-control-lg'})
+    submit = SubmitField("Login",render_kw={'class':'btn btn-primary btn-lg w-100 mb-3'})
