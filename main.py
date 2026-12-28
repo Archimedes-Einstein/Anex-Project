@@ -9,6 +9,8 @@ from flask_gravatar import Gravatar
 from form import *
 from flask_login import UserMixin,LoginManager,current_user,login_required,login_user,logout_user
 from functools import wraps
+import smtplib
+from email.message import EmailMessage
 from flask_bcrypt import Bcrypt
 from flask_migrate import Migrate
 login_manager = LoginManager()
@@ -195,7 +197,6 @@ def switch_user(user_id):
     logout_user()
     new_user = db.session.execute(db.select(Merchants).where(Merchants.id == user_id)).scalar()
     login_user(new_user)
-    print(current_user.name,current_user.id,current_user.role)
     return redirect(url_for('merchant_login'))
 @app.route('/about')
 def about():
@@ -283,17 +284,32 @@ def create_merchant_account():
             return redirect(url_for('switch_user', user_id=already_exits.id))
         with app.app_context():
             new_merchant = Merchants(
-            name=form.name.data,
+            business_name=form.name.data,
             email=form.email.data,
-            password=generate_password_hash(form.password.data),
+            password=bcrypt.generate_password_hash(form.password.data),
+            cac_reg_number=form.cac_reg_no.data,
             tel_no=form.tel_no.data,
-            role='merchant',
             )
             db.session.add(new_merchant)
-            logout_user()
-            login_user(new_merchant)
+            # logout_user()
+            # login_user(new_merchant)
+            admin_user = Users.query.where(Users.id == 1).scalar()
             db.session.commit()
-        return redirect(url_for('merchant_home'))
+            email = EmailMessage()
+            email['Subject'] = 'Anexify Merchant Verification'
+            email['From'] = os.getenv('GMAIL')
+            email['To'] = 'ekejiubaarchimedes@gmail.com'
+            email.set_content(f"""
+            Name:{form.name.data}
+            Email:{form.email.data}
+            CAC Registration Number: {form.cac_reg_no.data}
+            Tel_no:{form.tel_no.data}
+            """)
+
+            with smtplib.SMTP_SSL('smtp.gmail.com',465) as smtp:
+                smtp.login(os.getenv('GMAIL'),os.getenv('APP_PASSWORD'))
+                smtp.send_message(email)
+        return "Your registration is pending"
 
     return render_template('merchant-sign-up.html',form=form)
 

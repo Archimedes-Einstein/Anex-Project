@@ -1,1 +1,18 @@
-{% include 'header.html' %}{% from 'bootstrap5/form.html' import render_form %}<main class="account-page"><div class="container"><div class="account-layout signup-layout"><div class="account-message"><span class="eyebrow">SELL WITH ANEXIFY</span><h1>Bring your care essentials to more people.</h1><p>Create a merchant profile to start building your product collection on Anexify.</p></div><section class="account-card"><span class="account-icon"><i class="fa-solid fa-store"></i></span><h2>Merchant account</h2><p>Set up your store profile to get started.</p>{{ render_form(form) }}<div class="account-switch">Need a customer account? <a href="{{ url_for('sign_up') }}">Join Anexify</a></div></section></div></div></main>{% include 'footer.html' %}
+{% include 'header.html' %}
+{% from 'bootstrap5/form.html' import render_form %}
+<main class="account-page">
+    <div class="container">
+        <div class="account-layout signup-layout">
+            <div class="account-message"><span class="eyebrow">SELL WITH ANEXIFY</span>
+                <h1>Bring your care essentials to more people.</h1>
+                <p>Create a merchant profile to start building your product collection on Anexify.</p></div>
+            <section class="account-card"><span class="account-icon"><i class="fa-solid fa-store"></i></span>
+                <h2>Merchant account</h2>
+                <p>Set up your store profile to get started.</p>{{ render_form(form) }}
+                <div class="account-switch">Need a customer account? <a href="{{ url_for('sign_up') }}">Join Anexify</a>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+{% include 'footer.html' %}

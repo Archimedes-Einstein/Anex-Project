@@ -1,1 +1,18 @@
-{% include 'header.html' %}{% from 'bootstrap5/form.html' import render_form %}<main class="account-page"><div class="container"><div class="account-layout"><div class="account-message"><span class="eyebrow">ANEXIFY PARTNERS</span><h1>Your products, in good company.</h1><p>Sign in to manage your collection and help customers discover their next essentials.</p></div><section class="account-card"><span class="account-icon"><i class="fa-solid fa-store"></i></span><h2>Merchant sign in</h2><p>Access your Anexify merchant account.</p>{% with messages=get_flashed_messages() %}{% if messages %}<div class="alert alert-danger">{% for message in messages %}{{ message }}{% endfor %}</div>{% endif %}{% endwith %}{{ render_form(form) }}<div class="account-switch">New merchant? <a href="{{ url_for('create_merchant_account') }}">Create a merchant account</a></div></section></div></div></main>{% include 'footer.html' %}
+{% include 'header.html' %}{% from 'bootstrap5/form.html' import render_form %}
+<main class="account-page">
+    <div class="container">
+        <div class="account-layout">
+            <div class="account-message"><span class="eyebrow">ANEXIFY PARTNERS</span>
+                <h1>Your products, in good company.</h1>
+                <p>Sign in to manage your collection and help customers discover their next essentials.</p></div>
+            <section class="account-card"><span class="account-icon"><i class="fa-solid fa-store"></i></span>
+                <h2>Merchant sign in</h2>
+                <p>Access your Anexify merchant account.</p>{% with messages=get_flashed_messages() %}{% if messages %}
+                <div class="alert alert-danger">{% for message in messages %}{{ message }}{% endfor %}</div>
+                {% endif %}{% endwith %}{{ render_form(form) }}
+                <div class="account-switch">New merchant? <a href="{{ url_for('create_merchant_account') }}">Create a
+                    merchant account</a></div>
+            </section>
+        </div>
+    </div>
+</main>{% include 'footer.html' %}
