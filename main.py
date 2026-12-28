@@ -1,7 +1,8 @@
 from flask import Flask, render_template, redirect, flash, url_for, abort, request, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-from sqlalchemy import Integer,Float,String,BOOLEAN
+from sqlalchemy import Integer,Float,String
+from sqlalchemy import MetaData
 from flask_ckeditor import CKEditor
 from flask_bootstrap import Bootstrap5
 from flask_gravatar import Gravatar
@@ -19,6 +20,13 @@ bootstrap = Bootstrap5(app)
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv('SQLALCHEMY_DATABASE_URI')
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
 login_manager.init_app(app)
+convention = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
 ckeditor = CKEditor(app)
 gravatar = Gravatar(app,
                     size=100,
@@ -30,7 +38,7 @@ gravatar = Gravatar(app,
                     base_url=None)
 
 class Base(DeclarativeBase):
-    pass
+    metadata = MetaData(naming_convention=convention)
 
 db = SQLAlchemy(model_class=Base)
 db.init_app(app)
@@ -47,11 +55,13 @@ class Users(UserMixin,db.Model):
 
 class Merchants(UserMixin,db.Model):
     id: Mapped[int] = mapped_column(Integer,primary_key=True)
-    name:Mapped[str] = mapped_column(String,nullable=False)
-    email:Mapped[str] = mapped_column(String,nullable=False)
-    password:Mapped[str] = mapped_column(String,nullable=False)
-    tel_no:Mapped[int] = mapped_column(Integer,nullable=False)
-    role:Mapped[str] = mapped_column(String,default='merchant')
+    business_name: Mapped[str] = mapped_column(String,nullable=False)
+    email: Mapped[str] = mapped_column(String,nullable=False)
+    password: Mapped[str] = mapped_column(String,nullable=False)
+    status: Mapped[str] = mapped_column(String(22),default='pending',nullable=False)
+    cac_reg_number: Mapped[str] = mapped_column(String(50),nullable=False,unique=True)
+
+    tel_no: Mapped[int] = mapped_column(Integer,nullable=False)
     products = relationship('Products', back_populates='merchant')
 
 

@@ -30,6 +30,7 @@ class MerchantForm(FlaskForm):
     name = StringField('Name:', [DataRequired()])
     email = EmailField('Email:',[DataRequired()])
     password = PasswordField('Password:',[DataRequired()])
+    cac_reg_no = StringField('CAC Registration Number:',[DataRequired()])
     tel_no = StringField('Phone Number:', [DataRequired()])
     submit = SubmitField('Create let\'s go',render_kw={'class':'btn btn-primary btn-lg w-100 mb-3'})
 
