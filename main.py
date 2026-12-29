@@ -1,3 +1,5 @@
+import socket
+
 from flask import Flask, render_template, redirect, flash, url_for, abort, request, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -181,7 +183,7 @@ def merchant_login():
         merchant = db.session.execute(db.select(Merchants).where(Merchants.email == merchant_email)).scalar()
         hashed_passwd = merchant.password
         if merchant:
-            if check_password_hash(hashed_passwd,merchant_password):
+            if bcrypt.check_password_hash(hashed_passwd,merchant_password):
                 return redirect(url_for('merchant_home'))
 
             flash('Invalid password. Please key in the correct password.')
@@ -190,14 +192,19 @@ def merchant_login():
         flash('Invalid email. Please input the correct email.')
         return redirect(url_for('merchant_login'))
 
+
     return render_template('merchant-login.html',form=form)
 @app.route('/change-user/<int:user_id>')
 @login_required
 def switch_user(user_id):
-    logout_user()
-    new_user = db.session.execute(db.select(Merchants).where(Merchants.id == user_id)).scalar()
-    login_user(new_user)
-    return redirect(url_for('merchant_login'))
+    merchant = db.session.execute(db.select(Merchants).where(Merchants.id == user_id)).scalar()
+    if merchant.status == "approved":
+        logout_user()
+        login_user(merchant)
+        return redirect(url_for('merchant_login'))
+    return render_template('pending-page.html')
+
+
 @app.route('/about')
 def about():
     return render_template('about.html')
@@ -279,37 +286,43 @@ def create_merchant_account():
     form = MerchantForm()
     if form.validate_on_submit():
         email = form.email.data
-        already_exits = db.session.execute(db.select(Merchants).where(Merchants.email == email)).scalar()
+        cac_reg_no = form.cac_reg_no.data
+        already_exits = db.session.execute(db.select(Merchants).where(Merchants.email == email or Merchants.cac_reg_number == cac_reg_no)).scalar()
         if already_exits:
             return redirect(url_for('switch_user', user_id=already_exits.id))
-        with app.app_context():
+        admin_user = Users.query.where(Users.id == 1).scalar()
+        email = EmailMessage()
+        email['Subject'] = 'Anexify Merchant Verification'
+        email['From'] = os.getenv('GMAIL')
+        email['To'] = 'ekejiubaarchimedes@gmail.com'
+        email.set_content(f"""
+        Name:{form.name.data}
+        Email:{form.email.data}
+        CAC Registration Number: {form.cac_reg_no.data}
+        Tel_no:{form.tel_no.data}
+        """)
+        try:
+            with smtplib.SMTP_SSL('smtp.gmail.com',465) as smtp:
+                smtp.login(os.getenv('GMAIL'), os.getenv('APP_PASSWORD'))
+                smtp.send_message(email)
+        except socket.gaierror:
+            flash('Sorry you are not connected to the internet ','danger')
+            return redirect(request.url)
+        else:
+            with smtplib.SMTP_SSL('smtp.gmail.com',465) as smtp:
+                smtp.login(os.getenv('GMAIL'), os.getenv('APP_PASSWORD'))
+                smtp.send_message(email)
+        finally:
             new_merchant = Merchants(
-            business_name=form.name.data,
-            email=form.email.data,
-            password=bcrypt.generate_password_hash(form.password.data),
-            cac_reg_number=form.cac_reg_no.data,
-            tel_no=form.tel_no.data,
+                business_name=form.name.data,
+                email=form.email.data,
+                password=bcrypt.generate_password_hash(form.password.data),
+                cac_reg_number=form.cac_reg_no.data,
+                tel_no=form.tel_no.data,
             )
             db.session.add(new_merchant)
-            # logout_user()
-            # login_user(new_merchant)
-            admin_user = Users.query.where(Users.id == 1).scalar()
             db.session.commit()
-            email = EmailMessage()
-            email['Subject'] = 'Anexify Merchant Verification'
-            email['From'] = os.getenv('GMAIL')
-            email['To'] = 'ekejiubaarchimedes@gmail.com'
-            email.set_content(f"""
-            Name:{form.name.data}
-            Email:{form.email.data}
-            CAC Registration Number: {form.cac_reg_no.data}
-            Tel_no:{form.tel_no.data}
-            """)
-
-            with smtplib.SMTP_SSL('smtp.gmail.com',465) as smtp:
-                smtp.login(os.getenv('GMAIL'),os.getenv('APP_PASSWORD'))
-                smtp.send_message(email)
-        return "Your registration is pending"
+        return render_template('pending-page.html')
 
     return render_template('merchant-sign-up.html',form=form)
 

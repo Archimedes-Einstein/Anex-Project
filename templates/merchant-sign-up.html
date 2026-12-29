@@ -8,7 +8,17 @@
                 <p>Create a merchant profile to start building your product collection on Anexify.</p></div>
             <section class="account-card"><span class="account-icon"><i class="fa-solid fa-store"></i></span>
                 <h2>Merchant account</h2>
-                <p>Set up your store profile to get started.</p>{{ render_form(form) }}
+                <p>Set up your store profile to get started.</p>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                </div>
+                {% endfor %}
+                {% endwith %}
+                {{ render_form(form) }}
                 <div class="account-switch">Need a customer account? <a href="{{ url_for('sign_up') }}">Join Anexify</a>
                 </div>
             </section>
