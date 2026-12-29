@@ -1,10 +1,42 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% include 'header.html' %}
+<main>
+    <section class="inner-hero user-welcome">
+        <div class="container"><span class="eyebrow">YOUR ANEXIFY</span>
+            <h1>Welcome back, Admin {{ current_user.name }}.</h1>
+            <p>Your everyday health and wellness essentials are just a few clicks away.</p><a class="btn btn-primary"
+                                                                                              href="{{ url_for('products') }}">Browse
+                the shop <i class="fa-solid fa-arrow-right ms-2"></i></a></div>
+    </section>
+    <section>
+        <table class="table table-hover">
+            <thead>
+            <tr>
+                <th scope="col">id</th>
+                <th scope="col">Business Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">CAC Registration Number</th>
+                <th scope="col">Tel No</th>
+                <th scope="col">Status</th>
+                <th scope="col">Approve</th>
 
-</body>
-</html>
+            </tr>
+            </thead>
+            <tbody>
+
+            </tbody>
+
+        </table>
+        <table class="table table-hover">
+            <thead>
+            <tr>
+                <th scope="col">id</th>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Handle</th>
+            </tr>
+            </thead>
+
+        </table>
+    </section>
+</main>
+{% include 'footer.html'%}

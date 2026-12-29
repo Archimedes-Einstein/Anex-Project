@@ -1,1 +1,61 @@
-{% include 'header.html' %}<main><section class="inner-hero user-welcome"><div class="container"><span class="eyebrow">YOUR ANEXIFY</span><h1>Welcome back, {{ current_user.name }}.</h1><p>Your everyday health and wellness essentials are just a few clicks away.</p><a class="btn btn-primary" href="{{ url_for('products') }}">Browse the shop <i class="fa-solid fa-arrow-right ms-2"></i></a></div></section><section class="sell-callout"><div class="container"><div class="sell-card"><div class="sell-badge"><i class="fa-solid fa-store"></i></div><div class="sell-copy"><span class="eyebrow">GROW WITH ANEXIFY</span><h2>Have health essentials to share?</h2><p>Become a merchant and introduce your products to people building their everyday wellness routine.</p></div><a class="btn btn-primary" href="{{ url_for('create_merchant_account') }}">Become a merchant <i class="fa-solid fa-arrow-right ms-2"></i></a></div></div></section><section class="catalog-body"><div class="container"><div class="section-heading"><div><span class="eyebrow">EXPLORE THE COLLECTION</span><h2>Products for your routine</h2><p>Discover health, wellness and personal care essentials.</p></div><a href="{{ url_for('products') }}" class="text-link">View all <i class="fa-solid fa-arrow-right"></i></a></div><div class="row g-4">{% for product in products[:8] %}<div class="col-6 col-lg-3"><article class="shop-card"><a class="shop-image" href="{{ url_for('product_detail', product_id=product.id) }}"><img src="{{ product.product_img }}" alt="{{ product.product_name }}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80';"></a><div class="shop-info"><small>{{ product.category }}</small><h3>{{ product.product_name }}</h3><p>{{ product.description|truncate(75) }}</p><div class="shop-bottom"><b>₦{{ product.price }}</b><form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}"><button aria-label="Add {{ product.product_name }} to cart"><i class="fa-solid fa-plus"></i></button></form></div></div></article></div>{% else %}<div class="col-12"><div class="empty-shop"><i class="fa-solid fa-basket-shopping"></i><h3>Our collection is growing</h3><p>Check back soon for new health and wellness essentials.</p><a class="btn btn-primary" href="{{ url_for('products') }}">Visit the shop</a></div></div>{% endfor %}</div></div></section></main>{% include 'footer.html' %}
+{% include 'header.html' %}
+<main>
+    <section class="inner-hero user-welcome">
+        <div class="container"><span class="eyebrow">YOUR ANEXIFY</span>
+            <h1>Welcome back, {{ current_user.name }}.</h1>
+            <p>Your everyday health and wellness essentials are just a few clicks away.</p><a class="btn btn-primary"
+                                                                                              href="{{ url_for('products') }}">Browse
+                the shop <i class="fa-solid fa-arrow-right ms-2"></i></a></div>
+    </section>
+    <section class="sell-callout">
+        <div class="container">
+            <div class="sell-card">
+                <div class="sell-badge"><i class="fa-solid fa-store"></i></div>
+                <div class="sell-copy"><span class="eyebrow">GROW WITH ANEXIFY</span>
+                    <h2>Have health essentials to share?</h2>
+                    <p>Become a merchant and introduce your products to people building their everyday wellness
+                        routine.</p></div>
+                <a class="btn btn-primary" href="{{ url_for('create_merchant_account') }}">Become a merchant <i
+                        class="fa-solid fa-arrow-right ms-2"></i></a></div>
+        </div>
+    </section>
+    <section class="catalog-body">
+        <div class="container">
+            <div class="section-heading">
+                <div><span class="eyebrow">EXPLORE THE COLLECTION</span>
+                    <h2>Products for your routine</h2>
+                    <p>Discover health, wellness and personal care essentials.</p></div>
+                <a href="{{ url_for('products') }}" class="text-link">View all <i
+                        class="fa-solid fa-arrow-right"></i></a></div>
+            <div class="row g-4">{% for product in products[:8] %}
+                <div class="col-6 col-lg-3">
+                    <article class="shop-card"><a class="shop-image"
+                                                  href="{{ url_for('product_detail', product_id=product.id) }}"><img
+                            src="{{ product.product_img }}" alt="{{ product.product_name }}"
+                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80';"></a>
+                        <div class="shop-info"><small>{{ product.category }}</small>
+                            <h3>{{ product.product_name }}</h3>
+                            <p>{{ product.description|truncate(75) }}</p>
+                            <div class="shop-bottom"><b>₦{{ product.price }}</b>
+                                <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                                    <button aria-label="Add {{ product.product_name }} to cart"><i
+                                            class="fa-solid fa-plus"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                {% else %}
+                <div class="col-12">
+                    <div class="empty-shop"><i class="fa-solid fa-basket-shopping"></i>
+                        <h3>Our collection is growing</h3>
+                        <p>Check back soon for new health and wellness essentials.</p><a class="btn btn-primary"
+                                                                                         href="{{ url_for('products') }}">Visit
+                            the shop</a></div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</main>
+{% include 'footer.html' %}
