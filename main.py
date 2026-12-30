@@ -227,6 +227,15 @@ def switch_user(user_id):
         return redirect(url_for('merchant_login'))
     return render_template('pending-page.html')
 
+@app.route('/approve-merchant/<int:merchant_id')
+@login_required
+@admin_only
+def approve_merchant(merchant_id):
+    merchant = Merchants.query.where(Merchants.id == merchant_id)
+    merchant.status = "approved"
+    db.session.commit()
+    return redirect(url_for('home'))
+
 
 @app.route('/about')
 def about():
