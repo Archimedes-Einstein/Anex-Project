@@ -1,2 +1,52 @@
 {% include 'header.html' %}
-<main><section class="catalog-hero"><div class="container"><span class="eyebrow">THE ANEXIFY SHOP</span><h1>Everyday care, all in one place.</h1><p>Browse trusted health, wellness and personal care essentials.</p><form class="catalog-search" method="get"><i class="fa-solid fa-magnifying-glass"></i><input name="q" value="{{ request.args.get('q','') }}" placeholder="Search products by name or category" aria-label="Search products"><button class="btn btn-primary">Search</button></form></div></section><section class="catalog-body"><div class="container"><div class="catalog-toolbar"><div><span class="eyebrow">OUR COLLECTION</span><h2>Shop products</h2></div><span class="result-count">{{ products|length }} products</span></div><div class="row g-4">{% for product in products %}<div class="col-6 col-lg-3"><article class="shop-card"><a class="shop-image" href="{{ url_for('product_detail', product_id=product.id) }}"><img src="{{ product.product_img }}" alt="{{ product.product_name }}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80';">{% if product.instock %}<span class="stock-label"><i class="fa-solid fa-check"></i> In stock</span>{% else %}<span class="stock-label stock-out">Check availability</span>{% endif %}</a><div class="shop-info"><small>{{ product.category }}</small><h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.product_name }}</a></h3><p>{{ product.description|truncate(86) }}</p><div class="shop-bottom"><b>₦{{ product.price }}</b><form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}"><button aria-label="Add {{ product.product_name }} to cart"><i class="fa-solid fa-plus"></i></button></form></div></div></article></div>{% else %}<div class="col-12"><div class="empty-shop"><i class="fa-solid fa-magnifying-glass"></i><h3>No products to show yet</h3><p>Check back soon as our collection grows.</p></div></div>{% endfor %}</div></div></section></main>{% include 'footer.html' %}
+<main>
+    <section class="catalog-hero">
+        <div class="container"><span class="eyebrow">THE ANEXIFY SHOP</span>
+            <h1>Everyday care, all in one place.</h1>
+            <p>Browse trusted health, wellness and personal care essentials.</p>
+            <form class="catalog-search" method="get"><i class="fa-solid fa-magnifying-glass"></i><input name="q"
+                                                                                                         value="{{ request.args.get('q','') }}"
+                                                                                                         placeholder="Search products by name or category"
+                                                                                                         aria-label="Search products">
+                <button class="btn btn-primary">Search</button>
+            </form>
+        </div>
+    </section>
+    <section class="catalog-body">
+        <div class="container">
+            <div class="catalog-toolbar">
+                <div><span class="eyebrow">OUR COLLECTION</span>
+                    <h2>Shop products</h2></div>
+                <span class="result-count">{{ products|length }} products</span></div>
+            <div class="row g-4">{% for product in products %}
+                <div class="col-6 col-lg-3">
+                    <article class="shop-card"><a class="shop-image"
+                                                  href="{{ url_for('product_detail', product_id=product.id) }}"><img
+                            src="{{ product.product_img }}" alt="{{ product.product_name }}"
+                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80';">{%
+                        if product.instock %}<span class="stock-label"><i class="fa-solid fa-check"></i> In stock</span>{%
+                        else %}<span class="stock-label stock-out">Check availability</span>{% endif %}</a>
+                        <div class="shop-info"><small>{{ product.category }}</small>
+                            <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.product_name
+                                }}</a></h3>
+                            <p>{{ product.description|truncate(86) }}</p>
+                            <div class="shop-bottom"><b>₦{{ product.price }}</b>
+                                <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                                    <button aria-label="Add {{ product.product_name }} to cart"><i
+                                            class="fa-solid fa-plus"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                {% else %}
+                <div class="col-12">
+                    <div class="empty-shop"><i class="fa-solid fa-magnifying-glass"></i>
+                        <h3>No products to show yet</h3>
+                        <p>Check back soon as our collection grows.</p></div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</main>{% include 'footer.html' %}
