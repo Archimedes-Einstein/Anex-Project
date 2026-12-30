@@ -11,61 +11,86 @@
         <div class="container">
             <span class="eyebrow">Current Tables</span>
             <h3>Merchant</h3>
-            <table class="table table-hover mb-4">
-                <thead>
-                <tr>
-                    <th scope="col">id</th>
-                    <th scope="col">Business Name</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">CAC Registration Number</th>
-                    <th scope="col">Tel No</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Approve</th>
-                    <th scope="col">Reject</th>
-                    <th scope="col">Delete</th>
+            <div class="table-responsive table-card">
+                <table class="table table-hover mb-4">
+                    <thead>
+                    <tr>
+                        <th scope="col">id</th>
+                        <th scope="col">Business Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">CAC Registration Number</th>
+                        <th scope="col">Tel No</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Approve</th>
+                        <th scope="col">Reject</th>
+                        <th scope="col">Delete</th>
+                    </tr>
+                    </thead>
+                    <tbody>
 
-                </tr>
-                </thead>
-                <tbody>
-                {% for merchant in merchants %}
-                <tr>
-                    <th scope="row">{{ merchant.id}}</th>
-                    <td>{{ merchant.business_name }}</td>
-                    <td>{{ merchant.email}}</td>
-                    <td>{{ merchant.cac_reg_number}}</td>
-                    <td>{{ merchant.tel_no}}</td>
-                    {% if merchant.status == 'pending' %}
-                    <td style="color:#FED41A;">{{ merchant.status}}</td>
-                    {% elif merchant.status == 'approved' %}
-                    <td style="color: #9FED72;">{{ merchant.status}}</td>
-                    {% else %}
-                    <td style="color:#E00000;">{{ merchant.status}}</td>
-                    {% endif %}
-                    <td><a class="btn btn-success rounded-pill" href="#">Approve</a></td>
-                    <td><a class="btn btn-danger rounded-pill" href="#">Reject</a></td>
-                    <td>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                             class="bi bi-trash3" viewBox="0 0 16 16">
-                            <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
-                        </svg>
-                    </td>
-                </tr>
-                {% endfor %}
-                </tbody>
 
-            </table>
+                    {% for merchant in merchants %}
+                    <tr>
+                        <th scope="row">{{ merchant.id}}</th>
+                        <td>{{ merchant.business_name }}</td>
+                        <td>{{ merchant.email}}</td>
+                        <td>{{ merchant.cac_reg_number}}</td>
+                        <td>{{ merchant.tel_no}}</td>
+                        {% if merchant.status == 'pending' %}
+                        <td style="color:#FED41A;">{{ merchant.status}}</td>
+                        {% elif merchant.status == 'approved' %}
+                        <td style="color: #9FED72;">{{ merchant.status}}</td>
+                        {% else %}
+                        <td style="color:#E00000;">{{ merchant.status}}</td>
+                        {% endif %}
+                        <td><a class="btn btn-success rounded-pill" href="#">Approve</a></td>
+                        <td><a class="btn btn-danger rounded-pill" href="#">Reject</a></td>
+                        <td>
+                            <a href="#" class="text-decoration-none text-dark">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-trash3" viewBox="0 0 16 16">
+                                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                                </svg>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             <h3>Users</h3>
-            <table class="table table-hover">
-                <thead>
-                <tr>
-                    <th scope="col">id</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Handle</th>
-                </tr>
-                </thead>
+            <div class="table-responsive table-card">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th scope="col">id</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Tel_no</th>
+                        <th scope="col">Delete</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <th scope="row">{{ user.id }}</th>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.tel_no }}</td>
+                        <td>
+                            <a href="#" class="text-decoration-none text-dark">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                     class="bi bi-trash3" viewBox="0 0 16 16">
+                                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                                </svg>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
 
-            </table>
         </div>
 
     </section>
