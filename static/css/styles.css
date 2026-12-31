@@ -569,6 +569,14 @@ body {
 .create-merchant-section{
     background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
 }
+/* Admin Page */
+.bi-trash3{
+    color: black;
+    transition: all ease-in 0.5s;
+}
+.bi-trash3:hover{
+    color: #e31616;
+}
  /* Products Page */
 .product-image-wrapper{
     height: 50%;

@@ -235,10 +235,9 @@ def switch_user(user_id):
 @admin_only
 def approve_merchant(merchant_id):
     form = ApproveForm()
-    if form.validate_on_submit():
-        merchant = Merchants.query.where(Merchants.id == merchant_id)
-        merchant.status = "approved"
-        db.session.commit()
+    merchant = Merchants.query.where(Merchants.id == merchant_id).scalar()
+    merchant.status = "approved"
+    db.session.commit()
     return redirect(url_for('home'))
 
 
@@ -247,10 +246,9 @@ def approve_merchant(merchant_id):
 @admin_only
 def reject_merchant(merchant_id):
     form = RejectForm()
-    if form.validate_on_submit():
-        merchant = Merchants.query.where(Merchants.id == merchant_id)
-        merchant.status = "reject"
-        db.session.commit()
+    merchant = Merchants.query.where(Merchants.id == merchant_id).scalar()
+    merchant.status = "rejected"
+    db.session.commit()
     return redirect(url_for('home'))
 
 
@@ -258,11 +256,20 @@ def reject_merchant(merchant_id):
 @login_required
 @admin_only
 def delete_merchant(merchant_id):
-    merchant = Merchants.query.where(Merchants.id == merchant_id)
+    merchant = Merchants.query.where(Merchants.id == merchant_id).scalar()
     db.session.delete(merchant)
     db.session.commit()
     return redirect(url_for('home'))
 
+
+@app.route('/delete-user/<int:user_id>')
+@login_required
+@admin_only
+def delete_user(user_id):
+    user = Users.query.where(Users.id == user_id).scalar()
+    db.session.delete(user)
+    db.session.commit()
+    return redirect(url_for('home'))
 
 @app.route('/about')
 def about():
