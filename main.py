@@ -114,8 +114,7 @@ def merchant_only(f):
     @wraps(f)
     @login_required
     def wrapper(*args, **kwargs):
-        print(current_user.role)
-        if current_user.role == 'merchant':
+        if current_user.status == 'approved':
             return f(*args, **kwargs)
         else:
             return abort(403)
@@ -208,7 +207,6 @@ def logout():
 
 @app.route('/merchant-login', methods=["POST", 'GET'])
 def merchant_login():
-    print(current_user.name)
     form = MerchantLoginForm()
     if form.validate_on_submit():
         merchant_email = form.email.data
@@ -217,6 +215,8 @@ def merchant_login():
         hashed_passwd = merchant.password
         if merchant:
             if bcrypt.check_password_hash(hashed_passwd, merchant_password):
+                logout_user(current_user)
+                login_user(merchant)
                 return redirect(url_for('merchant_home'))
 
             flash('Invalid password. Please key in the correct password.')
