@@ -1,4 +1,5 @@
 {% include 'header.html' %}
+{% from 'bootstrap5/form.html' import render_form %}
 <main>
     <section class="inner-hero user-welcome">
         <div class="container"><span class="eyebrow">YOUR ANEXIFY</span>
@@ -27,8 +28,6 @@
                     </tr>
                     </thead>
                     <tbody>
-
-
                     {% for merchant in merchants %}
                     <tr>
                         <th scope="row">{{ merchant.id}}</th>
@@ -37,14 +36,14 @@
                         <td>{{ merchant.cac_reg_number}}</td>
                         <td>{{ merchant.tel_no}}</td>
                         {% if merchant.status == 'pending' %}
-                        <td style="color:#FED41A;">{{ merchant.status}}</td>
+                        <td style="color:#FED41A;" class="fw-bold text-capitalize" >{{ merchant.status}}</td>
                         {% elif merchant.status == 'approved' %}
-                        <td style="color: #9FED72;">{{ merchant.status}}</td>
+                        <td style="color: #9FED72;" class="fw-bold text-capitalize">{{ merchant.status}}</td>
                         {% else %}
-                        <td style="color:#E00000;">{{ merchant.status}}</td>
+                        <td style="color:#E00000;" class="fw-bold text-capitalize">{{ merchant.status}}</td>
                         {% endif %}
-                        <td><a class="btn btn-success rounded-pill" href="#">Approve</a></td>
-                        <td><a class="btn btn-danger rounded-pill" href="#">Reject</a></td>
+                        <td>{{ render_form(approve_form) }}</td>
+                        <td>{{ render_form(reject_form) }}</td>
                         <td>
                             <a href="#" class="text-decoration-none text-dark">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"

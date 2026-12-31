@@ -128,8 +128,10 @@ def home():
     products = db.session.execute(db.select(Products).order_by(Products.id.desc()).limit(4)).scalars().all()
     if current_user.id == 1:
         merchants = Merchants.query.order_by(Merchants.id).all()
+        approve_form = ApproveForm()
+        reject_form = RejectForm()
         users = Users.query.order_by(Users.id).all()
-        return render_template('admin-dashboard.html', merchants=merchants, users=users)
+        return render_template('admin-dashboard.html', merchants=merchants, users=users, approve_form=approve_form,reject_form=reject_form )
     elif current_user.is_authenticated:
         return render_template('user.html', products=products)
     return render_template('index.html', products=products)
@@ -227,12 +229,37 @@ def switch_user(user_id):
         return redirect(url_for('merchant_login'))
     return render_template('pending-page.html')
 
-@app.route('/approve-merchant/<int:merchant_id')
+
+@app.route('/approve-merchant/<int:merchant_id>',methods=["POST"])
 @login_required
 @admin_only
 def approve_merchant(merchant_id):
+    form = ApproveForm()
+    if form.validate_on_submit():
+        merchant = Merchants.query.where(Merchants.id == merchant_id)
+        merchant.status = "approved"
+        db.session.commit()
+    return redirect(url_for('home'))
+
+
+@app.route('/reject-merchant/<int:merchant_id>',methods=["POST"])
+@login_required
+@admin_only
+def reject_merchant(merchant_id):
+    form = RejectForm()
+    if form.validate_on_submit():
+        merchant = Merchants.query.where(Merchants.id == merchant_id)
+        merchant.status = "reject"
+        db.session.commit()
+    return redirect(url_for('home'))
+
+
+@app.route('/delete-merchant/<int:merchant_id>')
+@login_required
+@admin_only
+def delete_merchant(merchant_id):
     merchant = Merchants.query.where(Merchants.id == merchant_id)
-    merchant.status = "approved"
+    db.session.delete(merchant)
     db.session.commit()
     return redirect(url_for('home'))
 
