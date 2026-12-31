@@ -126,15 +126,24 @@ def merchant_only(f):
 @app.route('/')
 def home():
     products = db.session.execute(db.select(Products).order_by(Products.id.desc()).limit(4)).scalars().all()
-    if current_user.id == 1:
-        merchants = Merchants.query.order_by(Merchants.id).all()
-        approve_form = ApproveForm()
-        reject_form = RejectForm()
-        users = Users.query.order_by(Users.id).all()
-        return render_template('admin-dashboard.html', merchants=merchants, users=users, approve_form=approve_form,reject_form=reject_form )
-    elif current_user.is_authenticated:
-        return render_template('user.html', products=products)
-    return render_template('index.html', products=products)
+    try:
+        if current_user.id == 1:
+            merchants = Merchants.query.order_by(Merchants.id).all()
+            approve_form = ApproveForm()
+            reject_form = RejectForm()
+            users = Users.query.order_by(Users.id).all()
+            return render_template('admin-dashboard.html', merchants=merchants, users=users, approve_form=approve_form,reject_form=reject_form )
+    except AttributeError:
+        return render_template('index.html', products=products)
+    else:
+        if current_user.id == 1:
+            merchants = Merchants.query.order_by(Merchants.id).all()
+            approve_form = ApproveForm()
+            reject_form = RejectForm()
+            users = Users.query.order_by(Users.id).all()
+            return render_template('admin-dashboard.html', merchants=merchants, users=users, approve_form=approve_form,reject_form=reject_form )
+        elif current_user.is_authenticated:
+            return render_template('user.html', products=products)
 
 
 @app.route('/contact', methods=['GET', 'POST'])
