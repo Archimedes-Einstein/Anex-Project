@@ -1,6 +1,6 @@
 import socket
 
-from flask import Flask, render_template, redirect, flash, url_for, abort, request, session
+from flask import Flask, render_template, redirect, flash, url_for, abort, request, session,make_response
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy import Integer, Float, String
@@ -105,9 +105,10 @@ def admin_only(f):
 
 @login_manager.user_loader
 def load_user(user_id):
-    if db.session.execute(db.select(Users).where(Users.id == user_id)).scalar():
+    cac_reg_no = request.cookies.get('cac_reg_num')
+    if not cac_reg_no:
         return db.get_or_404(Users, user_id)
-    return redirect(url_for('home'))
+    return Merchants.query.where(Merchants.cac_reg_number == cac_reg_no).scalar()
 
 
 def merchant_only(f):
@@ -215,8 +216,10 @@ def merchant_login():
         hashed_passwd = merchant.password
         if merchant:
             if bcrypt.check_password_hash(hashed_passwd, merchant_password):
-                logout_user(current_user)
+                logout_user()
                 login_user(merchant)
+                response = make_response('Status cookie')
+                response.set_cookie('cac_reg_num',merchant.cac_reg_number)mmmmmmmm
                 return redirect(url_for('merchant_home'))
 
             flash('Invalid password. Please key in the correct password.')
@@ -233,8 +236,6 @@ def merchant_login():
 def switch_user(user_id):
     merchant = db.session.execute(db.select(Merchants).where(Merchants.id == user_id)).scalar()
     if merchant.status == "approved":
-        logout_user()
-        login_user(merchant)
         return redirect(url_for('merchant_login'))
     return render_template('pending-page.html')
 
